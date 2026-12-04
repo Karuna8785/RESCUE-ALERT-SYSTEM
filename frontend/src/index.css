@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --cream: #F4ECDF;
+  --burgundy: #50121F;
+  --dusty-pink: #BD96A1;
+  --cream-light: #FBF7F1;
+  --burgundy-dark: #380D17;
+  --pink-light: #D8BAC2;
+  --text-primary: #301C20;
+  --text-secondary: #79676A;
+  --border: #E3D5CA;
+  --success: #52765D;
+  --warning: #B17A35;
+  --danger: #A52D3A;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--cream);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-serif-display {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  color: var(--burgundy);
+  letter-spacing: -0.01em;
+}
+
+.card-cream {
+  background-color: var(--cream-light);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(80, 18, 31, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-cream:hover {
+  box-shadow: 0 8px 28px rgba(80, 18, 31, 0.08);
+}
+
+.btn-burgundy {
+  background-color: var(--burgundy);
+  color: var(--cream-light);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-burgundy:hover:not(:disabled) {
+  background-color: var(--burgundy-dark);
+  transform: translateY(-1px);
+}
+
+.btn-burgundy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-outline-burgundy {
+  background-color: transparent;
+  color: var(--burgundy);
+  border: 1px solid var(--burgundy);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-outline-burgundy:hover:not(:disabled) {
+  background-color: var(--burgundy);
+  color: var(--cream-light);
+}
+
+.btn-dusty {
+  background-color: var(--pink-light);
+  color: var(--burgundy-dark);
+  border: 1px solid var(--dusty-pink);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-dusty:hover:not(:disabled) {
+  background-color: var(--dusty-pink);
+  color: var(--cream-light);
+}
+
+.input-cream {
+  background-color: var(--cream-light);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 0.625rem 0.875rem;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-cream:focus {
+  border-color: var(--burgundy);
+  box-shadow: 0 0 0 3px rgba(189, 150, 161, 0.35);
+}
+
+.leaflet-container {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  z-index: 1;
+}
