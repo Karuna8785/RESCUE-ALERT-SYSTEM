@@ -1,10 +1,12 @@
 # Python
 __pycache__/
+pycache/
 *.py[cod]
 *$py.class
 *.egg-info/
 .venv/
 venv/
+env/
 .pytest_cache/
 .coverage
 htmlcov/
@@ -19,6 +21,15 @@ build/
 .vite/
 coverage/
 *.local
+*.tsbuildinfo
+
+# Logs & Temporary Files
+*.log
+*.tmp
+*.bak
+tmp/
+temp/
+.cache/
 
 # Environment & Secrets
 .env
