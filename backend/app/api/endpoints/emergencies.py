@@ -4,7 +4,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_client_ip, get_current_user
+from app.core.deps import get_client_ip, get_current_user, require_roles
 from app.db.session import get_db
 from app.models.emergency import EmergencyEvent
 from app.models.ml_version import AIModelVersion
@@ -13,6 +13,7 @@ from app.schemas.emergency import (
     DashboardSummaryOut,
     EmergencyCancelRequest,
     EmergencyCreateRequest,
+    EmergencyDispatchRequest,
     EmergencyEventOut,
     EmergencyResolveRequest,
 )
@@ -21,6 +22,7 @@ from app.services.emergency_service import (
     ACTIVE_STATUSES,
     cancel_emergency_event,
     create_emergency_event,
+    dispatch_emergency_event,
     escalate_emergency_event,
     process_expired_verifications,
     resolve_emergency_event,
@@ -212,6 +214,37 @@ def escalate_emergency(
         resource_id=str(event.id),
         ip_address=get_client_ip(request),
         details="Emergency escalated and contacts notified",
+    )
+    return serialize_emergency_event(db, updated)
+
+
+@router.post("/{event_id}/dispatch", response_model=EmergencyEventOut)
+def dispatch_emergency(
+    event_id: int,
+    payload: EmergencyDispatchRequest,
+    request: Request,
+    responder_user: User = Depends(require_roles("admin", "responder")),
+    db: Session = Depends(get_db),
+):
+    event = db.query(EmergencyEvent).filter(EmergencyEvent.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Emergency event not found")
+    updated = dispatch_emergency_event(
+        db,
+        event,
+        actor_user_id=responder_user.id,
+        responder_unit=payload.responder_unit,
+        eta_minutes=payload.eta_minutes,
+        notes=payload.notes,
+    )
+    record_audit_log(
+        db,
+        action="emergency_dispatched",
+        resource_type="emergency_event",
+        user_id=responder_user.id,
+        resource_id=str(event.id),
+        ip_address=get_client_ip(request),
+        details=f"Dispatched {payload.responder_unit} (ETA {payload.eta_minutes} min)",
     )
     return serialize_emergency_event(db, updated)
 
