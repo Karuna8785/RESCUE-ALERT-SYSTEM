@@ -216,6 +216,32 @@ def resolve_emergency_event(
     return event
 
 
+def dispatch_emergency_event(
+    db: Session,
+    event: EmergencyEvent,
+    actor_user_id: int,
+    responder_unit: str,
+    eta_minutes: int,
+    notes: str = "Rescue unit dispatched",
+) -> EmergencyEvent:
+    prev = event.status
+    event.status = "dispatched"
+    dispatch_note = f"Unit {responder_unit} dispatched (ETA {eta_minutes} min). {notes}".strip()
+    event.notes = f"{event.notes} | {dispatch_note}".strip(" |")
+    record_alert_history(
+        db=db,
+        event_id=event.id,
+        previous_status=prev,
+        new_status="dispatched",
+        action="dispatched",
+        details=dispatch_note,
+        actor_user_id=actor_user_id,
+    )
+    db.commit()
+    db.refresh(event)
+    return event
+
+
 def process_expired_verifications(db: Session) -> int:
     """Escalate any pending_verification events whose deadline has elapsed."""
     now = datetime.now(timezone.utc)

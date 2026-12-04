@@ -78,6 +78,12 @@ class EmergencyResolveRequest(BaseModel):
     notes: str = Field(default="Responder confirmed assistance complete", max_length=500)
 
 
+class EmergencyDispatchRequest(BaseModel):
+    responder_unit: str = Field(min_length=2, max_length=80)
+    eta_minutes: int = Field(default=6, ge=1, le=180)
+    notes: str = Field(default="Rescue unit dispatched", max_length=500)
+
+
 class EmergencyEventOut(BaseModel):
     id: int
     user_id: int
