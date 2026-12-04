@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import get_client_ip, get_current_user
 from app.db.session import get_db
+from app.ml.benchmark import run_model_benchmark
 from app.ml.detector import get_detector
 from app.ml.trainer import train_emergency_model
 from app.models.emergency import EmergencyEvent
@@ -81,3 +82,8 @@ def prediction_history(current_user: User = Depends(get_current_user), db: Sessi
         query = query.filter(EmergencyEvent.user_id == current_user.id)
     events = query.order_by(EmergencyEvent.created_at.desc()).limit(50).all()
     return [serialize_emergency_event(db, ev) for ev in events]
+
+
+@router.get("/benchmark")
+def benchmark_models(current_user: User = Depends(get_current_user)):
+    return run_model_benchmark(samples_per_class=160)
